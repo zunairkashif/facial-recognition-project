@@ -1,0 +1,22 @@
+{
+  "total_images": 13233,
+  "unique_identities": 5749,
+  "single_image_identities": 4069,
+  "multi_image_identities": 1680,
+  "min_images_per_person": 1,
+  "max_images_per_person": 530,
+  "mean_images_per_person": 2.301791615933206,
+  "median_images_per_person": 1.0,
+  "image_widths_unique": [
+    250
+  ],
+  "image_heights_unique": [
+    250
+  ],
+  "train_images": 6549,
+  "train_identities": 1176,
+  "val_images": 1313,
+  "val_identities": 252,
+  "test_images": 1302,
+  "test_identities": 252
+}

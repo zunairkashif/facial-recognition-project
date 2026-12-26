@@ -1,0 +1,26 @@
+{
+  "image_size": 96,
+  "embedding_dim": 128,
+  "margin": 0.5,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "epochs": 10,
+  "mining_strategy": "semi-hard",
+  "min_images_per_identity": 2,
+  "train_ratio": 0.7,
+  "val_ratio": 0.15,
+  "test_ratio": 0.15,
+  "random_seed": 42,
+  "distance_threshold": 1.1213,
+  "mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "std": [
+    0.5,
+    0.5,
+    0.5
+  ]
+}

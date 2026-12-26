@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceID Studio — Siamese Facial Recognition</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+        <i class="bi bi-person-bounding-box text-primary"></i>
+        <span>FaceID Studio</span>
+      </a>
+      <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2 text-light small">
+          <label for="globalThreshold" class="mb-0 text-secondary">Threshold:</label>
+          <input type="range" id="globalThreshold" min="0.2" max="1.6" step="0.05" value="0.75" class="form-range" style="width: 110px;">
+          <span id="thresholdValue" class="badge bg-secondary">0.75</span>
+        </div>
+        <span id="serverStatusBadge" class="badge rounded-pill text-bg-secondary">
+          <i class="bi bi-circle-fill me-1"></i>Checking server...
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4 py-4">
+    <div id="alertContainer" class="mb-3"></div>
+
+    <ul class="nav nav-pills mb-4 gap-2" id="modeTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-image" type="button">
+          <i class="bi bi-image me-1"></i> Image Recognition
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-video" type="button">
+          <i class="bi bi-film me-1"></i> Video Recognition
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-webcam" type="button">
+          <i class="bi bi-camera-video me-1"></i> Live Webcam
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-enroll" type="button">
+          <i class="bi bi-person-plus me-1"></i> Person Enrolment
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-gallery" type="button" id="galleryTabBtn">
+          <i class="bi bi-people me-1"></i> People Gallery <span id="galleryCountBadge" class="badge bg-primary ms-1">0</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- 1. IMAGE RECOGNITION -->
+      <div class="tab-pane fade show active" id="tab-image">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card bg-panel border-secondary h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-3">Upload Image</h5>
+                <div class="mb-3">
+                  <input class="form-control" type="file" id="imageInput" accept="image/*" />
+                </div>
+                <button id="recognizeImageBtn" class="btn btn-primary w-100" disabled>
+                  <span class="spinner-border spinner-border-sm d-none me-1" id="imageSpinner"></span>
+                  Recognize Faces
+                </button>
+                <hr class="border-secondary my-4" />
+                <div id="imageMetrics" class="small text-secondary">
+                  <div>Latency: <strong class="text-light" id="imgLatency">-</strong></div>
+                  <div>Throughput: <strong class="text-light" id="imgFps">-</strong></div>
+                  <div>Faces Detected: <strong class="text-light" id="imgFaceCount">0</strong></div>
+                </div>
+                <div id="imageDetectionsList" class="mt-3"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card bg-panel border-secondary">
+              <div class="card-body text-center media-stage">
+                <div class="canvas-wrapper">
+                  <img id="imagePreview" class="d-none img-fluid rounded" alt="Preview" />
+                  <canvas id="imageCanvas" class="overlay-canvas"></canvas>
+                </div>
+                <div id="imagePlaceholder" class="text-secondary py-5">
+                  <i class="bi bi-cloud-arrow-up display-4 d-block mb-2"></i>
+                  Select an image to preview and detect faces.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. VIDEO RECOGNITION -->
+      <div class="tab-pane fade" id="tab-video">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card bg-panel border-secondary h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-3">Upload Video</h5>
+                <div class="mb-3">
+                  <input class="form-control" type="file" id="videoInput" accept="video/*" />
+                </div>
+                <div class="mb-3">
+                  <label for="videoFrameSkip" class="form-label small text-secondary">
+                    Process every <strong class="text-light" id="videoSkipVal">3</strong> frames (2–4 recommended)
+                  </label>
+                  <input type="range" class="form-range" id="videoFrameSkip" min="2" max="4" value="3" />
+                </div>
+                <button id="recognizeVideoBtn" class="btn btn-primary w-100" disabled>
+                  <span class="spinner-border spinner-border-sm d-none me-1" id="videoSpinner"></span>
+                  Analyze Video
+                </button>
+                <hr class="border-secondary my-4" />
+                <div id="videoMetrics" class="small text-secondary">
+                  <div>Total Frames: <strong class="text-light" id="vidTotalFrames">-</strong></div>
+                  <div>Processed Frames: <strong class="text-light" id="vidProcessedFrames">-</strong></div>
+                  <div>Processing FPS: <strong class="text-light" id="vidProcFps">-</strong></div>
+                  <div>Total Latency: <strong class="text-light" id="vidLatency">-</strong></div>
+                  <div>Identities Seen: <strong class="text-light" id="vidIdentities">-</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card bg-panel border-secondary">
+              <div class="card-body text-center media-stage">
+                <div class="canvas-wrapper">
+                  <video id="videoPlayer" class="d-none rounded" controls playsinline></video>
+                  <canvas id="videoCanvas" class="overlay-canvas"></canvas>
+                </div>
+                <div id="videoPlaceholder" class="text-secondary py-5">
+                  <i class="bi bi-camera-reels display-4 d-block mb-2"></i>
+                  Upload an MP4/WebM video to run frame-skipped recognition with smooth overlays.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. LIVE WEBCAM RECOGNITION -->
+      <div class="tab-pane fade" id="tab-webcam">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card bg-panel border-secondary h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-3">Webcam Controls</h5>
+                <div class="mb-3">
+                  <label for="webcamFrameSkip" class="form-label small text-secondary">
+                    Process every <strong class="text-light" id="webcamSkipVal">3</strong> frames (2–4 recommended)
+                  </label>
+                  <input type="range" class="form-range" id="webcamFrameSkip" min="2" max="4" value="3" />
+                </div>
+                <div class="d-grid gap-2">
+                  <button id="startWebcamBtn" class="btn btn-success">
+                    <i class="bi bi-play-fill me-1"></i> Start Webcam
+                  </button>
+                  <button id="stopWebcamBtn" class="btn btn-outline-danger" disabled>
+                    <i class="bi bi-stop-fill me-1"></i> Stop Webcam
+                  </button>
+                </div>
+                <hr class="border-secondary my-4" />
+                <div class="small text-secondary">
+                  <div>Stream FPS: <strong class="text-light" id="camFps">-</strong></div>
+                  <div>Frame Latency: <strong class="text-light" id="camLatency">-</strong></div>
+                  <div>Active Faces: <strong class="text-light" id="camFaceCount">0</strong></div>
+                </div>
+                <div id="webcamDetectionsList" class="mt-3"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card bg-panel border-secondary">
+              <div class="card-body text-center media-stage">
+                <div class="canvas-wrapper">
+                  <video id="webcamVideo" class="d-none rounded" autoplay muted playsinline></video>
+                  <canvas id="webcamCanvas" class="overlay-canvas"></canvas>
+                </div>
+                <div id="webcamPlaceholder" class="text-secondary py-5">
+                  <i class="bi bi-webcam display-4 d-block mb-2"></i>
+                  Click "Start Webcam" to begin real-time face recognition.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. PERSON ENROLMENT -->
+      <div class="tab-pane fade" id="tab-enroll">
+        <div class="row justify-content-center">
+          <div class="col-lg-7">
+            <div class="card bg-panel border-secondary">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-3">Enrol a New Person</h5>
+                <p class="text-secondary small">
+                  Upload one or more clear frontal photos of a person. Multiple photos improve recognition accuracy via centroid averaging.
+                </p>
+                <form id="enrollForm">
+                  <div class="mb-3">
+                    <label for="enrollName" class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="enrollName" placeholder="e.g. Zunair Kashif" required />
+                  </div>
+                  <div class="mb-3">
+                    <label for="enrollFiles" class="form-label">Face Photo(s)</label>
+                    <input type="file" class="form-control" id="enrollFiles" accept="image/*" multiple required />
+                  </div>
+                  <div id="enrollPreviewGrid" class="d-flex flex-wrap gap-2 mb-3"></div>
+                  <button type="submit" class="btn btn-primary" id="enrollSubmitBtn">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="enrollSpinner"></span>
+                    Enrol Person
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. PEOPLE GALLERY -->
+      <div class="tab-pane fade" id="tab-gallery">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Enrolled People Gallery</h5>
+          <button id="refreshGalleryBtn" class="btn btn-outline-light btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+          </button>
+        </div>
+        <div id="galleryGrid" class="row g-3"></div>
+        <div id="galleryEmpty" class="text-center text-secondary py-5 d-none">
+          <i class="bi bi-people display-4 d-block mb-2"></i>
+          No one is enrolled yet. Go to <strong>Person Enrolment</strong> to add your first identity.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

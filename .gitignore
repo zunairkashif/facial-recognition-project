@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset (NEVER upload LFW dataset to GitHub)
+data/raw/
+data/lfw_home/
+data/processed/
+*.tgz
+*.tar.gz
+*.zip
+
+# Local gallery uploads / runtime data
+backend/gallery_db/
+!backend/gallery_db/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Secrets / Environment
+.env
+*.pem
+*.key
+
+# Pytest
+.pytest_cache/

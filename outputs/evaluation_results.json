@@ -1,0 +1,16 @@
+{
+  "test_images": 1302,
+  "test_identities": 252,
+  "verification_pairs": 1200,
+  "distance_threshold": 1.1213,
+  "verification_accuracy": 0.7042,
+  "verification_roc_auc": 0.777,
+  "identification": {
+    "gallery_identities": 99,
+    "known_queries": 478,
+    "unknown_queries": 626,
+    "known_identification_accuracy": 0.0941,
+    "unknown_rejection_accuracy": 0.0,
+    "overall_open_set_accuracy": 0.0408
+  }
+}
